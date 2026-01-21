@@ -1,10 +1,10 @@
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { fromNodeHeaders } from "better-auth/node";
 import { auth } from './lib/auth.js';
 
-const app = express();
+export const app: any = express();
 
 app.use(
     cors({
@@ -20,14 +20,14 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 app.use(express.json());
 
-app.use((req, res, next) => {
+app.use((req: Request, res: Response, next: NextFunction) => {
     console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
     console.log('Headers:', req.headers);
     console.log('Body:', req.body);
     next();
 });
 
-app.get("/api/me", async (req, res) => {
+app.get("/api/me", async (req: Request, res: Response) => {
     const session = await auth.api.getSession({
         headers: fromNodeHeaders(req.headers),
     });
@@ -35,6 +35,3 @@ app.get("/api/me", async (req, res) => {
 });
 
 
-app.listen(3005, () => {
-    console.log("Listening to port 3005");
-})

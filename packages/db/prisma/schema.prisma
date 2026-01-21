@@ -24,6 +24,7 @@ model User {
   image         String?
   sessions      Session[]
   accounts      Account[]
+  Project       Project[]
 
   @@map("user")
 }
@@ -74,4 +75,93 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model SharedLink {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([projectId])
+}
+
+model Project {
+  id          String            @id @default(uuid())
+  name        String
+  description String?
+  visibility  ProjectVisibility @default(PRIVATE)
+  slug        String            @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  files       File[]
+  chats       Chat[]
+  sharedLinks SharedLink[]
+
+  @@index([userId])
+}
+
+model File {
+  id        String   @id @default(uuid())
+  path      String
+  content   String
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([projectId, path])
+  @@index([projectId])
+}
+
+model Chat {
+  id    String  @id @default(cuid())
+  title String?
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  messages Message[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model Message {
+  id      String      @id @default(cuid())
+  role    MessageRole
+  content String      @db.Text
+
+  codePatch Json? @db.Json
+
+  chatId String
+  chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([chatId])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum ProjectVisibility {
+  PUBLIC
+  PRIVATE
 }

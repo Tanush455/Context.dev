@@ -7,6 +7,11 @@
     "@repo/typescript-config": "*",
     "@repo/db": "*"
   },
+  "scripts": {
+    "start": "node ./src/bin.ts",
+    "test": "jest",
+    "build": "node ./src/bin.ts"
+  },
   "peerDependencies": {
     "typescript": "^5"
   },
@@ -14,9 +19,13 @@
     "@types/cors": "^2.8.19",
     "@types/dotenv": "^8.2.3",
     "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/supertest": "^6.0.3",
     "better-auth": "^1.4.15",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "jest": "^30.2.0",
+    "supertest": "^7.2.2"
   }
 }
